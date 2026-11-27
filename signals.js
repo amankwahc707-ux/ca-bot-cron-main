@@ -489,13 +489,18 @@ function signalFrom(candlesByTf, livePrice, meta = null) {
 
   // 5m trigger
   const pullbackOk = distEma >= pbLow && distEma <= pbHigh && rsi5 != null && rsi5 >= 45 && rsi5 <= 70 && bounced;
-  const breakoutOk = (() => {
+    const breakoutOk = (() => {
+    const t5c = T["5m"].candles;
     if (t5c.length < 24) return false;
     for (let i = t5c.length - 4; i < t5c.length - 1; i++) {
       const hi = Math.max(...t5c.slice(i - 20, i).map(c => c.h));
       const base = t5c.slice(Math.max(0, i - 72), Math.max(1, i - 6));
       const baseAvg = base.length ? base.reduce((s, c) => s + c.v, 0) / base.length : t5c[i].v;
-      if (t5c[i].c > hi && baseAvg > 0 && t5c[i].v / baseAvg >= mode.breakoutVol) return true;
+      const candle = t5c[i];
+      const range = candle.h - candle.l;
+      const closePct = range > 0 ? (candle.c - candle.l) / range : 0.5;
+      // 🆕 STRICT BREAKOUT: Must break high AND close in top 30% of candle with volume
+      if (candle.c > hi && closePct >= 0.7 && baseAvg > 0 && candle.v / baseAvg >= mode.breakoutVol) return true;
     }
     return false;
   })();
@@ -514,13 +519,17 @@ function signalFrom(candlesByTf, livePrice, meta = null) {
     return false;
   })();
   const pullback15Ok = distEma15 >= pbLow && distEma15 <= pbHigh && rsi15 != null && rsi15 >= 45 && rsi15 <= 70 && bounced15;
-  const breakout15Ok = (() => {
+    const breakout15Ok = (() => {
     if (t15c.length < 24) return false;
     for (let i = t15c.length - 4; i < t15c.length - 1; i++) {
       const hi = Math.max(...t15c.slice(i - 20, i).map(c => c.h));
       const base = t15c.slice(Math.max(0, i - 72), Math.max(1, i - 6));
       const baseAvg = base.length ? base.reduce((s, c) => s + c.v, 0) / base.length : t15c[i].v;
-      if (t15c[i].c > hi && baseAvg > 0 && t15c[i].v / baseAvg >= mode.breakoutVol) return true;
+      const candle = t15c[i];
+      const range = candle.h - candle.l;
+      const closePct = range > 0 ? (candle.c - candle.l) / range : 0.5;
+      // 🆕 STRICT BREAKOUT: Must break high AND close in top 30% of candle with volume
+      if (candle.c > hi && closePct >= 0.7 && baseAvg > 0 && candle.v / baseAvg >= mode.breakoutVol) return true;
     }
     return false;
   })();
@@ -538,13 +547,17 @@ function signalFrom(candlesByTf, livePrice, meta = null) {
     return false;
   })();
   const pullback1hOk = distEma1h >= pbLow && distEma1h <= pbHigh && rsi1 != null && rsi1 >= 45 && rsi1 <= 70 && bounced1h;
-  const breakout1hOk = (() => {
+   const breakout1hOk = (() => {
     if (t1hc.length < 24) return false;
     for (let i = t1hc.length - 4; i < t1hc.length - 1; i++) {
       const hi = Math.max(...t1hc.slice(i - 20, i).map(c => c.h));
       const base = t1hc.slice(Math.max(0, i - 72), Math.max(1, i - 6));
       const baseAvg = base.length ? base.reduce((s, c) => s + c.v, 0) / base.length : t1hc[i].v;
-      if (t1hc[i].c > hi && baseAvg > 0 && t1hc[i].v / baseAvg >= mode.breakoutVol) return true;
+      const candle = t1hc[i];
+      const range = candle.h - candle.l;
+      const closePct = range > 0 ? (candle.c - candle.l) / range : 0.5;
+      // 🆕 STRICT BREAKOUT: Must break high AND close in top 30% of candle with volume
+      if (candle.c > hi && closePct >= 0.7 && baseAvg > 0 && candle.v / baseAvg >= mode.breakoutVol) return true;
     }
     return false;
   })();
@@ -563,13 +576,17 @@ function signalFrom(candlesByTf, livePrice, meta = null) {
     return false;
   })();
   const pullback4hOk = distEma4h >= pbLow && distEma4h <= pbHigh && rsi4h != null && rsi4h >= 45 && rsi4h <= 70 && bounced4h;
-  const breakout4hOk = (() => {
+    const breakout4hOk = (() => {
     if (t4hc.length < 24) return false;
     for (let i = t4hc.length - 4; i < t4hc.length - 1; i++) {
       const hi = Math.max(...t4hc.slice(i - 20, i).map(c => c.h));
       const base = t4hc.slice(Math.max(0, i - 72), Math.max(1, i - 6));
       const baseAvg = base.length ? base.reduce((s, c) => s + c.v, 0) / base.length : t4hc[i].v;
-      if (t4hc[i].c > hi && baseAvg > 0 && t4hc[i].v / baseAvg >= mode.breakoutVol) return true;
+      const candle = t4hc[i];
+      const range = candle.h - candle.l;
+      const closePct = range > 0 ? (candle.c - candle.l) / range : 0.5;
+      // 🆕 STRICT BREAKOUT: Must break high AND close in top 30% of candle with volume
+      if (candle.c > hi && closePct >= 0.7 && baseAvg > 0 && candle.v / baseAvg >= mode.breakoutVol) return true;
     }
     return false;
   })();
