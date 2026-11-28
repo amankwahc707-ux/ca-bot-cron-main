@@ -361,12 +361,6 @@ function signalFrom(candlesByTf, livePrice, meta = null) {
   const price = T["5m"].price;
   if (!price || price <= 0) return null;
   const a5 = T["5m"].atr || 0;
-  if (T["1h"]?.e50 && a5 > 0) {
-    const distFromEma1h = Math.abs(price - T["1h"].e50) / a5;
-    if (distFromEma1h > 2.5) {
-      return { signal: "NEUTRAL", confidence: "LOW", score: 0, price, atr: a5, why: `🚫 Overextended ${distFromEma1h.toFixed(1)}x ATR`, gatesPassed: 0, gatesTotal: 14, trend: T };
-    }
-  }
   if (a5 <= 0) return null;
   const isCrypto = meta?.assetClass === "CRYPTO";
   const volPct = a5 / price;
@@ -425,6 +419,15 @@ function signalFrom(candlesByTf, livePrice, meta = null) {
 
   if (!anyUptrend) {
     const bear = computeBearScore(T, price, a5, adx5 || 0, volR, rsi5 || 50);
+// 🚫 Don't short when price is already way BELOW the 1h EMA50 (panic selling)
+if (T["1h"]?.e50 && a5 > 0) {
+  const distFromEma1h = (T["1h"].e50 - price) / a5;  // positive = price below EMA
+  if (distFromEma1h > 3.0) {
+    return { signal: "NEUTRAL", confidence: "LOW", score: 0, price, atr: a5,
+    why: `🚫 Too far below 1h EMA50 (${distFromEma1h.toFixed(1)}x ATR) — panic short, no trade`,
+    gatesPassed: 0, gatesTotal: 13, trend: T };
+  }
+}
     const sellGates = [
       { name: "1-hour trend is down", pass: mode.sellRelaxedH1 ? (T["1h"].trend === "DOWN" || T["4h"].trend === "DOWN") : (T["1h"].trend === "DOWN" || (T["1h"].e50 && price < T["1h"].e50)) },
       { name: "4-hour trend is weak", pass: (T["4h"].e20 && T["4h"].e20 < T["4h"].e50) || (T["4h"].e50 && price < T["4h"].e50) },
@@ -476,6 +479,15 @@ function signalFrom(candlesByTf, livePrice, meta = null) {
   }
 
   const t5c = T["5m"].candles, e20_5 = T["5m"].e20;
+// 🚫 Don't buy when price is already way ABOVE the 1h EMA50 (FOMO chasing)
+if (T["1h"]?.e50 && a5 > 0) {
+  const distFromEma1h = (price - T["1h"].e50) / a5;  // positive = price above EMA
+  if (distFromEma1h > 3.0) {
+    return { signal: "NEUTRAL", confidence: "LOW", score: 0, price, atr: a5,
+    why: `🚫 Too far above 1h EMA50 (${distFromEma1h.toFixed(1)}x ATR) — FOMO chase, no trade`,
+    gatesPassed: 0, gatesTotal: 13, trend: T };
+  }
+}
   const distEma = e20_5 ? (price - e20_5) / a5 : 0;
   const bounced = (() => {
     if (!e20_5 || t5c.length < 4) return false;
