@@ -425,7 +425,7 @@ if (T["1h"]?.e50 && a5 > 0) {
   if (distFromEma1h > 3.0) {
     return { signal: "NEUTRAL", confidence: "LOW", score: 0, price, atr: a5,
     why: `🚫 Too far below 1h EMA50 (${distFromEma1h.toFixed(1)}x ATR) — panic short, no trade`,
-    gatesPassed: 0, gatesTotal: 13, trend: T };
+    gatesPassed: 0, gatesTotal: 14, trend: T };
   }
 }
     const sellGates = [
@@ -485,7 +485,7 @@ if (T["1h"]?.e50 && a5 > 0) {
   if (distFromEma1h > 3.0) {
     return { signal: "NEUTRAL", confidence: "LOW", score: 0, price, atr: a5,
     why: `🚫 Too far above 1h EMA50 (${distFromEma1h.toFixed(1)}x ATR) — FOMO chase, no trade`,
-    gatesPassed: 0, gatesTotal: 13, trend: T };
+    gatesPassed: 0, gatesTotal: 14, trend: T };
   }
 }
   const distEma = e20_5 ? (price - e20_5) / a5 : 0;
